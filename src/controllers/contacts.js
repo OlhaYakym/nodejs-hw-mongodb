@@ -8,7 +8,12 @@ import {
 } from '../services/contacts.js';
 
 export const getContactsController = async (req, res) => {
-  const contacts = await getContacts();
+  const contacts = await getContacts({
+    page: req.validatedQuery.page,
+    perPage: req.validatedQuery.perPage,
+    sortBy: req.validatedQuery.sortBy,
+    sortOrder: req.validatedQuery.sortOrder,
+  });
   res.status(200).json({
     status: 200,
     message: 'Successfully found contacts!',
@@ -42,7 +47,7 @@ export const createContactController = async (req, res, next) => {
 export const updateContactController = async (req, res, next) => {
   const { contactId } = req.params;
   const updatedContact = await updateContact(contactId, req.body);
-  if (!updateContact) {
+  if (!updatedContact) {
     next(createHttpError(404, 'Contact not found'));
     return;
   }
