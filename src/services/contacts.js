@@ -1,10 +1,16 @@
 import { Contacts } from '../db/models/contacts.js';
 import { calculatePaginationData } from '../utils/calculatePaginationData.js';
 
-export const getContacts = async ({ page, perPage, sortBy, sortOrder }) => {
+export const getContacts = async ({
+  page,
+  perPage,
+  sortBy,
+  sortOrder,
+  userId,
+}) => {
   const skip = (page - 1) * perPage;
   const limit = perPage;
-  const contactsQuery = Contacts.find();
+  const contactsQuery = Contacts.find().where('userId').equals(userId);
   const contactsCount = await Contacts.find()
     .merge(contactsQuery)
     .countDocuments();
@@ -17,8 +23,8 @@ export const getContacts = async ({ page, perPage, sortBy, sortOrder }) => {
   return { data: contacts, ...paginationData };
 };
 
-export const getContactById = async (contactId) => {
-  const contact = await Contacts.findById(contactId);
+export const getContactById = async (contactId, userId) => {
+  const contact = await Contacts.find({ _id: contactId, userId });
   return contact;
 };
 
@@ -27,14 +33,21 @@ export const createContact = async (payload) => {
   return newContact;
 };
 
-export const updateContact = async (contactId, payload) => {
-  const updatedContact = await Contacts.findByIdAndUpdate(contactId, payload, {
-    new: false,
-  });
+export const updateContact = async (contactId, payload, userId) => {
+  const updatedContact = await Contacts.findOneAndUpdate(
+    { _id: contactId, userId },
+    payload,
+    {
+      new: false,
+    },
+  );
   return updatedContact;
 };
 
-export const deleteContact = async (contactId) => {
-  const deletedContact = await Contacts.findByIdAndDelete(contactId);
+export const deleteContact = async (contactId, userId) => {
+  const deletedContact = await Contacts.findOneAndDelete({
+    _id: contactId,
+    userId,
+  });
   return deletedContact;
 };
