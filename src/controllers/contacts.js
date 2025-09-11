@@ -61,24 +61,30 @@ export const createContactController = async (req, res, next) => {
 
 export const updateContactController = async (req, res, next) => {
   const { contactId } = req.params;
-  const photo = req.file;
   const userId = req.user._id;
-  let photoUrl;
+
+  const data = { ...req.body };
+
+  if (data.isFavourite !== undefined) {
+    data.isFavourite = data.isFavourite === 'true';
+  }
+
+  const photo = req.file;
   if (photo) {
     if (getEnvVar('ENABLE_CLOUDINARY') === 'true') {
-      photoUrl = await saveFileToCloudinary(photo);
+      data.photo = await saveFileToCloudinary(photo);
     } else {
-      photoUrl = await saveFileToUploadDir(photo);
+      data.photo = await saveFileToUploadDir(photo);
     }
   }
-  const result = await updateContact(contactId, userId, {
-    ...req.body,
-    photo: photoUrl,
-  });
+
+  const result = await updateContact(contactId, userId, data);
+
   if (!result) {
     next(createHttpError(404, 'Contact not found'));
     return;
   }
+
   res.status(200).json({
     status: 200,
     message: 'Successfully patched a contact!',

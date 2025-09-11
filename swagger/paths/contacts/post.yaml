@@ -1,0 +1,60 @@
+tags:
+  - Contacts
+summary: Create contact
+operationId: createContact
+description: Create contact
+security:
+  - bearerAuth: []
+requestBody:
+  content:
+    multipart/form-data:
+      schema:
+        type: object
+        required:
+          - name
+          - phoneNumber
+          - contactType
+          # - userId
+        properties:
+          name:
+            type: string
+            example: John Doe
+          phoneNumber:
+            type: string
+            example: 1234567890
+          contactType:
+            type: string
+            enum: ['work', 'home', 'personal']
+          email:
+            type: string
+            example: mail@mail.com
+          isFavourite:
+            type: boolean
+            example: true
+          photo:
+            type: string
+            format: binary
+            example: https://example.com/photo.jpg
+responses:
+  '201':
+    description: Successful operation
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - status
+            - message
+            - data
+          properties:
+            status:
+              type: integer
+              example: 201
+            message:
+              type: string
+              example: OK
+            data:
+              type: object
+              $ref: '../../components/schemas/contact.yaml'
+  '401':
+    $ref: '../../components/responses/401.yaml'

@@ -38,7 +38,7 @@ export const updateContact = async (contactId, userId, payload) => {
     { _id: contactId, userId },
     payload,
     {
-      new: false,
+      new: true,
     },
   );
   return updatedContact;

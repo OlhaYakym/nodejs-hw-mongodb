@@ -1,0 +1,66 @@
+tags:
+  - Contacts
+
+summary: Update contact by ID
+operationId: updateContactById
+description: Update contact by ID
+security:
+  - bearerAuth: []
+parameters:
+  - in: path
+    name: id
+    description: ID of contact to update
+    required: true
+    schema:
+      type: string
+      example: 62e8f9f5e4bc4b0015f3c1a3
+requestBody:
+  content:
+    multipart/form-data:
+      schema:
+        type: object
+        required:
+          - id
+        properties:
+          name:
+            type: string
+            example: John Doe
+          phoneNumber:
+            type: string
+            example: +1234567890
+          contactType:
+            type: string
+            enum: ['work', 'home', 'personal']
+          email:
+            type: string
+            example: 6Vt2J@example.com
+          isFavourite:
+            type: boolean
+            example: true
+          photo:
+            type: string
+            format: binary
+            example: https://example.com/photo.jpg
+responses:
+  '201':
+    description: Contact updated successfully
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - status
+            - message
+            - data
+          properties:
+            status:
+              type: integer
+              example: 201
+            message:
+              type: string
+              example: Contact updated successfully
+            data:
+              type: object
+              $ref: '../../../components/schemas/contact.yaml'
+  '401':
+    $ref: '../../../components/responses/401.yaml'
